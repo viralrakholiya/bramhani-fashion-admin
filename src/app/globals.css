@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+:root {
+  --admin-bg: #f6f6f7;
+  --admin-surface: #ffffff;
+  --admin-surface-muted: #f1f2f4;
+  --admin-surface-hover: #f4f5f7;
+  --admin-sidebar-bg: #f9fafb;
+  --admin-sidebar-active: #eceef2;
+
+  --admin-fg: #1a1c1e;
+  --admin-fg-muted: #5c6166;
+  --admin-fg-subtle: #8c9196;
+
+  --admin-border: #e3e5e8;
+  --admin-border-strong: #c9cdd2;
+
+  --admin-primary: #18181b;
+  --admin-primary-hover: #27272a;
+  --admin-primary-fg: #ffffff;
+  --admin-primary-soft: #f4f4f5;
+
+  --admin-accent: #9f4a2e;
+  --admin-accent-fg: #ffffff;
+
+  --admin-success: #166534;
+  --admin-success-bg: #dcfce7;
+  --admin-warning: #92400e;
+  --admin-warning-bg: #fef3c7;
+  --admin-danger: #b91c1c;
+  --admin-danger-hover: #991b1b;
+  --admin-danger-bg: #fee2e2;
+  --admin-info: #1d4ed8;
+  --admin-info-bg: #dbeafe;
+
+  --admin-ring: #18181b;
+  --admin-overlay: rgb(15 23 42 / 0.45);
+
+  --admin-radius-sm: 0.375rem;
+  --admin-radius-md: 0.5rem;
+  --admin-radius-lg: 0.75rem;
+  --admin-radius-xl: 1rem;
+
+  --admin-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --admin-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --admin-shadow-lg: 0 16px 32px -8px rgb(0 0 0 / 0.14), 0 4px 12px -4px rgb(0 0 0 / 0.06);
+}
+
+.dark,
+[data-theme="dark"] {
+  --admin-bg: #0f1012;
+  --admin-surface: #18191c;
+  --admin-surface-muted: #222428;
+  --admin-surface-hover: #27292e;
+  --admin-sidebar-bg: #131417;
+  --admin-sidebar-active: #25272c;
+
+  --admin-fg: #f4f4f5;
+  --admin-fg-muted: #a1a1aa;
+  --admin-fg-subtle: #71717a;
+
+  --admin-border: #2a2c32;
+  --admin-border-strong: #3f424a;
+
+  --admin-primary: #f4f4f5;
+  --admin-primary-hover: #e4e4e7;
+  --admin-primary-fg: #18181b;
+  --admin-primary-soft: #27272a;
+
+  --admin-accent: #d97757;
+  --admin-accent-fg: #18181b;
+
+  --admin-success: #4ade80;
+  --admin-success-bg: rgb(22 101 52 / 0.25);
+  --admin-warning: #fbbf24;
+  --admin-warning-bg: rgb(146 64 14 / 0.25);
+  --admin-danger: #f87171;
+  --admin-danger-hover: #ef4444;
+  --admin-danger-bg: rgb(153 27 27 / 0.28);
+  --admin-info: #60a5fa;
+  --admin-info-bg: rgb(29 78 216 / 0.25);
+
+  --admin-ring: #e4e4e7;
+  --admin-overlay: rgb(0 0 0 / 0.65);
+}
+
+@theme inline {
+  --color-admin-bg: var(--admin-bg);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-surface-muted: var(--admin-surface-muted);
+  --color-admin-surface-hover: var(--admin-surface-hover);
+  --color-admin-sidebar: var(--admin-sidebar-bg);
+  --color-admin-sidebar-active: var(--admin-sidebar-active);
+
+  --color-admin-fg: var(--admin-fg);
+  --color-admin-fg-muted: var(--admin-fg-muted);
+  --color-admin-fg-subtle: var(--admin-fg-subtle);
+
+  --color-admin-border: var(--admin-border);
+  --color-admin-border-strong: var(--admin-border-strong);
+
+  --color-admin-primary: var(--admin-primary);
+  --color-admin-primary-hover: var(--admin-primary-hover);
+  --color-admin-primary-fg: var(--admin-primary-fg);
+  --color-admin-primary-soft: var(--admin-primary-soft);
+
+  --color-admin-accent: var(--admin-accent);
+  --color-admin-accent-fg: var(--admin-accent-fg);
+
+  --color-admin-success: var(--admin-success);
+  --color-admin-success-bg: var(--admin-success-bg);
+  --color-admin-warning: var(--admin-warning);
+  --color-admin-warning-bg: var(--admin-warning-bg);
+  --color-admin-danger: var(--admin-danger);
+  --color-admin-danger-hover: var(--admin-danger-hover);
+  --color-admin-danger-bg: var(--admin-danger-bg);
+  --color-admin-info: var(--admin-info);
+  --color-admin-info-bg: var(--admin-info-bg);
+
+  --color-admin-ring: var(--admin-ring);
+  --color-admin-overlay: var(--admin-overlay);
+
+  --radius-admin-sm: var(--admin-radius-sm);
+  --radius-admin-md: var(--admin-radius-md);
+  --radius-admin-lg: var(--admin-radius-lg);
+  --radius-admin-xl: var(--admin-radius-xl);
+
+  --shadow-admin-sm: var(--admin-shadow-sm);
+  --shadow-admin-md: var(--admin-shadow-md);
+  --shadow-admin-lg: var(--admin-shadow-lg);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  border-color: var(--admin-border);
+}
+
+html,
+body {
+  background-color: var(--admin-bg);
+  color: var(--admin-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

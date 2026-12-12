@@ -1,0 +1,323 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ---------- Admin & Customers ----------
+enum AdminRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(STAFF)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+}
+
+model Customer {
+  id           String     @id @default(cuid())
+  name         String
+  email        String?    @unique
+  phone        String?    @unique
+  passwordHash String?
+  addresses    Address[]
+  orders       Order[]
+  reviews      Review[]
+  wishlist     Wishlist[]
+  createdAt    DateTime   @default(now())
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  pincode    String
+  isDefault  Boolean  @default(false)
+}
+
+// ---------- Catalog ----------
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  h1Tag       String?
+  description String?    @db.Text
+  seoTitle    String?
+  seoDesc     String?    @db.Text
+  image       String?
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  products    Product[]
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+}
+
+model Collection {
+  id          String              @id @default(cuid())
+  name        String
+  slug        String              @unique
+  h1Tag       String?
+  description String?             @db.Text
+  seoTitle    String?
+  seoDesc     String?             @db.Text
+  banner      String?
+  isActive    Boolean             @default(true)
+  sortOrder   Int                 @default(0)
+  products    ProductCollection[]
+}
+
+model Product {
+  id           String              @id @default(cuid())
+  title        String
+  slug         String              @unique
+  description  String?             @db.Text
+  fabricCare   String?             @db.Text
+  categoryId   String?
+  category     Category?           @relation(fields: [categoryId], references: [id])
+  price        Decimal             @db.Decimal(10, 2)
+  comparePrice Decimal?            @db.Decimal(10, 2)
+  sku          String?             @unique
+  tags         Json?
+  // flexible filters: fabric, occasion, pattern, sleeve, neck, style...
+  attributes   Json?
+  isNew        Boolean             @default(false)
+  isBestseller Boolean             @default(false)
+  isFeatured   Boolean             @default(false)
+  isActive     Boolean             @default(true)
+  seoTitle     String?
+  seoDesc      String?
+  images       ProductImage[]
+  variants     ProductVariant[]
+  collections  ProductCollection[]
+  reviews      Review[]
+  wishlist     Wishlist[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  color     String?
+  sortOrder Int     @default(0)
+}
+
+model ProductVariant {
+  id         String      @id @default(cuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size       String?
+  color      String?
+  colorHex   String?
+  sku        String?     @unique
+  price      Decimal?    @db.Decimal(10, 2)
+  stock      Int         @default(0)
+  orderItems OrderItem[]
+}
+
+model ProductCollection {
+  productId    String
+  collectionId String
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@id([productId, collectionId])
+}
+
+model Review {
+  id         String    @id @default(cuid())
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  name       String
+  rating     Int
+  title      String?
+  body       String?   @db.Text
+  isApproved Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+}
+
+model Wishlist {
+  customerId String
+  productId  String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([customerId, productId])
+}
+
+// ---------- Orders ----------
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  COD
+  ONLINE
+}
+
+enum DiscountType {
+  PERCENT
+  FLAT
+}
+
+model Coupon {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  type        DiscountType
+  value       Decimal      @db.Decimal(10, 2)
+  minOrder    Decimal?     @db.Decimal(10, 2)
+  maxDiscount Decimal?     @db.Decimal(10, 2)
+  usageLimit  Int?
+  usedCount   Int          @default(0)
+  startsAt    DateTime?
+  expiresAt   DateTime?
+  isActive    Boolean      @default(true)
+  orders      Order[]
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  orderNumber   String        @unique
+  customerId    String?
+  customer      Customer?     @relation(fields: [customerId], references: [id])
+  email         String?
+  phone         String
+  shippingAddr  Json
+  subtotal      Decimal       @db.Decimal(10, 2)
+  discount      Decimal       @default(0) @db.Decimal(10, 2)
+  shippingFee   Decimal       @default(0) @db.Decimal(10, 2)
+  total         Decimal       @db.Decimal(10, 2)
+  couponId      String?
+  coupon        Coupon?       @relation(fields: [couponId], references: [id])
+  status        OrderStatus   @default(PENDING)
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentMethod PaymentMethod
+  paymentRef    String?
+  trackingId    String?
+  courier       String?
+  note          String?       @db.Text
+  items         OrderItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model OrderItem {
+  id        String          @id @default(cuid())
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id])
+  title     String
+  image     String?
+  size      String?
+  color     String?
+  price     Decimal         @db.Decimal(10, 2)
+  quantity  Int
+}
+
+// ---------- Dynamic site content (what makes it resellable) ----------
+model Setting {
+  key       String   @id // e.g. "theme", "site", "features", "shipping"
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model Banner {
+  id          String  @id @default(cuid())
+  placement   String // "hero", "promo", "popup"
+  title       String?
+  subtitle    String?
+  image       String
+  mobileImage String?
+  ctaText     String?
+  ctaLink     String?
+  sortOrder   Int     @default(0)
+  isActive    Boolean @default(true)
+}
+
+model Menu {
+  id    String     @id @default(cuid())
+  name  String     @unique // "header", "footer-1", "footer-2"
+  items MenuItem[]
+}
+
+model MenuItem {
+  id        String     @id @default(cuid())
+  menuId    String
+  menu      Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    MenuItem?  @relation("MenuTree", fields: [parentId], references: [id])
+  children  MenuItem[] @relation("MenuTree")
+  label     String
+  link      String
+  image     String?
+  sortOrder Int        @default(0)
+}
+
+model HomeSection {
+  id        String  @id @default(cuid())
+  type      String // "hero","categories","carousel","promo","testimonials"...
+  config    Json // section content and settings
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+}
+
+model Page {
+  id       String  @id @default(cuid())
+  title    String
+  slug     String  @unique // about, faq, privacy...
+  h1Tag    String?
+  content  String  @db.LongText
+  seoTitle String?
+  seoDesc  String? @db.Text
+  isActive Boolean @default(true)
+}
+
+model Testimonial {
+  id       String  @id @default(cuid())
+  name     String
+  text     String  @db.Text
+  rating   Int     @default(5)
+  image    String?
+  isActive Boolean @default(true)
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
