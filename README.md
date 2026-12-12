@@ -28,8 +28,12 @@ Copy `.env.example` to `.env` and configure your values. Never commit `.env` to 
 | `SEED_ADMIN_PASSWORD` | Password (min 8 chars) for the initial `OWNER` admin (required by `npm run db:seed`) |
 | `STORE_URL` | Base URL of the storefront Next.js app (e.g. `http://localhost:3000`) |
 | `REVALIDATE_SECRET` | Shared secret sent in `x-revalidate-secret` to `${STORE_URL}/api/revalidate` |
-| `UPLOAD_DIR` | Filesystem directory for uploaded images (default `./public/uploads`) |
-| `PUBLIC_UPLOAD_URL` | Public URL prefix stored in DB for uploaded images (default `/uploads`) |
+| `UPLOAD_DIR` | Local filesystem directory for uploaded images in dev (default `./public/uploads`) |
+| `PUBLIC_UPLOAD_URL` | Public URL prefix for local uploads in dev (default `/uploads`) |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token (recommended on Vercel — auto-set when attaching a Vercel Blob store) |
+| `CLOUDINARY_CLOUD_NAME` | Optional Cloudinary cloud name for cloud image hosting |
+| `CLOUDINARY_API_KEY` | Optional Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Optional Cloudinary API secret (never stored in DB or logged) |
 | `RAZORPAY_KEY_SECRET` | Server-only payment secret (never stored in DB or exposed to the client) |
 | `SMTP_HOST` | SMTP server hostname for transactional emails (e.g. `smtp.gmail.com`) |
 | `SMTP_PORT` | SMTP port (`465` uses TLS/SSL automatically; `587` uses STARTTLS) |

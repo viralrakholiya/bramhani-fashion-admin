@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
+import { ImagePlus, Link2, Loader2, Trash2, Upload } from "lucide-react";
 import { Button, toast } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { isSafeImageUrl } from "@/lib/validation";
 
 export interface SingleImagePickerProps {
   value?: string | null;
@@ -23,6 +24,19 @@ export function SingleImagePicker({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = React.useState(false);
   const [dragOver, setDragOver] = React.useState(false);
+  const [urlInput, setUrlInput] = React.useState("");
+
+  const handleApplyUrl = () => {
+    const trimmed = urlInput.trim();
+    if (!trimmed) return;
+    if (!isSafeImageUrl(trimmed)) {
+      toast.error("Enter a valid https:// URL or /uploads/... image path.");
+      return;
+    }
+    onChange(trimmed);
+    setUrlInput("");
+    toast.success("Image URL applied");
+  };
 
   const uploadFile = async (file: File) => {
     setUploading(true);
@@ -145,6 +159,35 @@ export function SingleImagePicker({
           </p>
         </div>
       )}
+
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Link2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-admin-fg-subtle" />
+          <input
+            type="url"
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleApplyUrl();
+              }
+            }}
+            placeholder="Or paste image URL (https://...)"
+            aria-label={`Paste URL for ${label}`}
+            className="h-8 w-full rounded-admin-md border border-admin-border-strong bg-admin-surface pl-8 pr-3 text-xs text-admin-fg placeholder:text-admin-fg-subtle focus:border-admin-ring focus:outline-none"
+          />
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={handleApplyUrl}
+          disabled={!urlInput.trim()}
+        >
+          Use URL
+        </Button>
+      </div>
     </div>
   );
 }
