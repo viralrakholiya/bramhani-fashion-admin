@@ -51,7 +51,7 @@ Copy `.env.example` to `.env` and configure your values. Never commit `.env` to 
    npx prisma generate
    npx prisma db push
    ```
-   > **Note (Prisma 7):** Connection configuration lives in `prisma.config.ts`, while `prisma/schema.prisma` holds every model and enum.
+   > **Note (Prisma 7):** Connection configuration lives in `prisma.config.ts`, while `prisma/schema.prisma` holds every model and enum. `npm run build` automatically runs `prisma generate && next build` for Vercel and CI environments.
 
 3. **Seed the first OWNER admin, default settings, menus, homepage & pages:**
    Ensure `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` are set in `.env`, then run:
