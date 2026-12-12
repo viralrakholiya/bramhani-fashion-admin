@@ -155,8 +155,11 @@ export async function saveUploadedImage(
     ? await pipeline.avif({ quality: 80 }).toBuffer({ resolveWithObject: true })
     : await pipeline.webp({ quality: 84 }).toBuffer({ resolveWithObject: true });
 
-  // 1. Vercel Blob (preferred when BLOB_READ_WRITE_TOKEN is configured)
-  if (process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
+  // 1. Vercel Blob (supports both BLOB_READ_WRITE_TOKEN and Vercel OIDC + BLOB_STORE_ID)
+  if (
+    process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
+    process.env.BLOB_STORE_ID?.trim()
+  ) {
     const url = await uploadToVercelBlob({
       pathname: `uploads/${safeFolder}/${filename}`,
       data: processed.data,
@@ -197,7 +200,7 @@ export async function saveUploadedImage(
   // 3. Reject ephemeral filesystem writes on Vercel serverless
   if (process.env.VERCEL === "1") {
     throw new UploadValidationError(
-      "Cloud image storage is not configured on Vercel. Add a Vercel Blob store (BLOB_READ_WRITE_TOKEN) or Cloudinary credentials in Vercel Project Settings, or paste an image URL below."
+      "Cloud image storage is not configured on Vercel. Connect a Vercel Blob store (BLOB_STORE_ID / BLOB_READ_WRITE_TOKEN) or Cloudinary credentials in Vercel Project Settings, or paste an image URL below."
     );
   }
 
